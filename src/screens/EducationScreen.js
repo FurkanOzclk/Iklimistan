@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, Image, TouchableOpacity, FlatList, Modal, Dimensions } from 'react-native';
-import { Text, Card, Chip, Surface, Button, Divider } from 'react-native-paper';
+import { Text, Card, Chip, Surface, Button, Divider, Avatar } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const { width, height } = Dimensions.get('window');
 
-// === 1. KİTAP VERİLERİ (GÜNCELLENMİŞ) ===
+// === 1. KİTAP VERİLERİ ===
 const BOOKS = [
   { 
     id: 1, 
@@ -31,13 +31,12 @@ const BOOKS = [
     category: "Roman", 
     author: "Maja Lunde",
     publisher: "Delidolu",
-    // SENİN SEÇTİĞİN ARI GÖRSELİ:
     image: "https://images.unsplash.com/photo-1568526381923-caf3fd520382?w=500&auto=format&fit=crop&q=60",
     desc: "Geçmiş, bugün ve gelecek ekseninde arıların yok oluşunu ve insanlığın açlıkla imtihanını anlatan çarpıcı bir roman."
   },
 ];
 
-// === 2. ÖYKÜ VERİLERİ (GÜNCELLENMİŞ) ===
+// === 2. ÖYKÜ VERİLERİ ===
 const STORIES = [
   { 
     id: 1, 
@@ -45,7 +44,6 @@ const STORIES = [
     category: "Öykü", 
     author: "Zeynep Yılmaz",
     publisher: "TÜBİTAK Yayınları",
-    // SENİN SEÇTİĞİN BUZUL GÖRSELİ:
     image: "https://images.unsplash.com/photo-1599622893826-eac29bcef5a6?w=500&auto=format&fit=crop&q=80",
     desc: "Kutuptaki küçük bir ayının, eriyen buzullar nedeniyle ailesinden ayrı düşüşünü ve yeni bir yuva arayışını anlatan duygusal bir öykü."
   },
@@ -98,29 +96,26 @@ export default function EducationScreen() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [modalType, setModalType] = useState(null); // 'story', 'book', 'movie'
 
-  // Detay Açma
   const openDetail = (item, type) => {
     setSelectedItem(item);
     setModalType(type);
     setModalVisible(true);
   };
 
-  // Kart Bileşenleri
+  // Yatay Kart Bileşeni (Kitap ve Öykü)
   const renderCard = ({ item, type }) => (
-    <TouchableOpacity style={styles.horizontalCard} onPress={() => openDetail(item, type)}>
+    <TouchableOpacity style={styles.horizontalCard} onPress={() => openDetail(item, type)} activeOpacity={0.9}>
       <Image source={{ uri: item.image }} style={styles.cardImage} />
       <View style={styles.cardOverlay}>
-        
-        {/* ESKİ CHIP YERİNE BU YENİ KUTUYU KULLAN */}
         <View style={styles.categoryBadge}>
           <Text style={styles.categoryText}>{item.category}</Text>
         </View>
-
         <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
       </View>
     </TouchableOpacity>
   );
 
+  // Film Kartı Bileşeni
   const renderMovieCard = ({ item }) => (
     <TouchableOpacity onPress={() => openDetail(item, 'movie')} activeOpacity={0.9}>
       <Surface style={styles.movieCard}>
@@ -132,8 +127,8 @@ export default function EducationScreen() {
             <Text style={{marginLeft: 5, color: '#666', fontWeight: 'bold'}}>{item.rating}</Text>
             <Text style={{marginLeft: 10, color: '#999'}}>• {item.year}</Text>
           </View>
-          <Button mode="outlined" compact style={{marginTop: 10, borderColor: '#2e7d32'}} textColor='#2e7d32'>
-            Detaylar
+          <Button mode="outlined" compact style={{marginTop: 10, borderColor: '#2e7d32', alignSelf: 'flex-start'}} textColor='#2e7d32'>
+            İncele
           </Button>
         </View>
       </Surface>
@@ -141,34 +136,37 @@ export default function EducationScreen() {
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: '#fff'}}>
+    <View style={{flex: 1, backgroundColor: '#fcfcfc'}}>
       
-      {/* HEADER */}
+      {/* 1. HEADER (Yeşil Tema) */}
       <View style={styles.headerContainer}>
          <View style={styles.headerContent}>
             <View>
-              <Text style={styles.headerTitle}>Keşfet ve Öğren</Text>
-              <Text style={styles.headerSubtitle}>İklim kütüphanesine hoş geldin.</Text>
+              <Text style={styles.headerTitle}>İklim Kütüphanesi</Text>
+              <Text style={styles.headerSubtitle}>Keşfet, Öğren ve Paylaş.</Text>
             </View>
-            <MaterialCommunityIcons name="magnify" size={32} color="#1b5e20" />
+            <Avatar.Icon size={48} icon="book-open-page-variant" style={{ backgroundColor: '#fff' }} color="#e65100" />
          </View>
       </View>
 
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         
-        {/* === HAFTANIN ÖNERİSİ (ARTIK TIKLANABİLİR) === */}
+        {/* === HAFTANIN ÖNERİSİ === */}
         <Text style={styles.sectionTitle}>Haftanın Önerisi</Text>
-        {/* BOOKS[0] verisini kullanarak dinamik yaptık */}
-        <Card style={styles.featuredCard} onPress={() => openDetail(BOOKS[0], 'book')}>
-          <Card.Cover source={{ uri: BOOKS[0].image }} style={styles.featuredImage} />
-          <View style={styles.featuredContent}>
-            <Text style={styles.featuredTag}>KİTAP</Text>
-            <Text style={styles.featuredTitle}>{BOOKS[0].title}</Text>
-            <Text style={styles.featuredDesc} numberOfLines={2}>{BOOKS[0].desc}</Text>
-          </View>
-        </Card>
+        <TouchableOpacity activeOpacity={0.9} onPress={() => openDetail(BOOKS[0], 'book')}>
+            <Surface style={styles.featuredCard}>
+                <Image source={{ uri: BOOKS[0].image }} style={styles.featuredImage} />
+                <View style={styles.featuredOverlay}>
+                    <View style={styles.featuredBadge}>
+                        <Text style={{color:'#fff', fontWeight:'bold', fontSize:10}}>KİTAP</Text>
+                    </View>
+                    <Text style={styles.featuredTitle}>{BOOKS[0].title}</Text>
+                    <Text style={styles.featuredDesc} numberOfLines={2}>{BOOKS[0].desc}</Text>
+                </View>
+            </Surface>
+        </TouchableOpacity>
 
-        {/* === İKLİM ÖYKÜLERİ (SCROLL) === */}
+        {/* === İKLİM ÖYKÜLERİ === */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>İklim Öyküleri</Text>
           <TouchableOpacity><Text style={styles.seeAll}>Tümü</Text></TouchableOpacity>
@@ -182,7 +180,7 @@ export default function EducationScreen() {
           contentContainerStyle={{ paddingLeft: 20 }}
         />
 
-        {/* === YENİ: KİTAP ÖNERİLERİ (SCROLL) === */}
+        {/* === KİTAPLAR === */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Kitap Önerileri</Text>
           <TouchableOpacity><Text style={styles.seeAll}>Tümü</Text></TouchableOpacity>
@@ -196,10 +194,9 @@ export default function EducationScreen() {
           contentContainerStyle={{ paddingLeft: 20 }}
         />
 
-        {/* === FİLMLER (LİSTE) === */}
+        {/* === FİLMLER === */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Film & Belgesel</Text>
-          <TouchableOpacity><Text style={styles.seeAll}>Tümü</Text></TouchableOpacity>
+          <Text style={styles.sectionTitle}>Belgesel & Film</Text>
         </View>
         <View style={styles.movieList}>
           {MOVIES.map((item) => (
@@ -234,20 +231,20 @@ export default function EducationScreen() {
                   
                   {/* Meta Etiketleri */}
                   <View style={styles.metaRow}>
-                     <Chip icon="bookmark" style={{backgroundColor: '#e8f5e9'}} textStyle={{color: '#2e7d32'}}>
-                       {selectedItem.category || "Belgesel"}
-                     </Chip>
+                     <View style={{backgroundColor: '#e8f5e9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8}}>
+                        <Text style={{color: '#2e7d32', fontWeight: 'bold', fontSize: 12}}>{selectedItem.category || "Belgesel"}</Text>
+                     </View>
                      {modalType === 'movie' && (
                        <View style={{flexDirection:'row', alignItems:'center', marginLeft: 15}}>
-                          <MaterialCommunityIcons name="star" size={20} color="#fbc02d" />
-                          <Text style={{fontWeight:'bold', marginLeft: 5}}>{selectedItem.rating}</Text>
+                          <MaterialCommunityIcons name="star" size={18} color="#fbc02d" />
+                          <Text style={{fontWeight:'bold', marginLeft: 5, color: '#444'}}>{selectedItem.rating}</Text>
                        </View>
                      )}
                   </View>
 
                   <Divider style={{marginVertical: 15}} />
 
-                  {/* === KİTAP ve ÖYKÜ DETAYI === */}
+                  {/* Detay Bilgileri */}
                   {(modalType === 'story' || modalType === 'book') && (
                     <View>
                       <View style={styles.detailRow}>
@@ -261,7 +258,6 @@ export default function EducationScreen() {
                     </View>
                   )}
 
-                  {/* === FİLM DETAYI === */}
                   {modalType === 'movie' && (
                     <View>
                       <View style={styles.detailRow}>
@@ -271,10 +267,6 @@ export default function EducationScreen() {
                       <View style={styles.detailRow}>
                          <MaterialCommunityIcons name="movie-open" size={20} color="#666" />
                          <Text style={styles.detailText}><Text style={{fontWeight:'bold'}}>Yönetmen:</Text> {selectedItem.director}</Text>
-                      </View>
-                      <View style={styles.detailRow}>
-                        <MaterialCommunityIcons name="account-group" size={20} color="#666" />
-                        <Text style={styles.detailText}><Text style={{fontWeight:'bold'}}>Kadro:</Text> {selectedItem.cast}</Text>
                       </View>
                     </View>
                   )}
@@ -287,10 +279,11 @@ export default function EducationScreen() {
                   <Button 
                     mode="contained" 
                     onPress={() => setModalVisible(false)} 
-                    style={{marginTop: 20, backgroundColor: '#2e7d32'}}
+                    style={{marginTop: 20, backgroundColor: '#2e7d32', borderRadius: 10}}
                   >
-                    {modalType === 'movie' ? "Fragmanı İzle" : "İncelemeye Başla"}
+                    {modalType === 'movie' ? "Fragmanı İzle" : "Okumaya Başla"}
                   </Button>
+                  <View style={{height: 30}} />
                 </ScrollView>
               </>
             )}
@@ -303,65 +296,56 @@ export default function EducationScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  
-  headerContainer: {
-    paddingHorizontal: 20, paddingTop: 60, paddingBottom: 25,
-    backgroundColor: '#fff', borderBottomLeftRadius: 30, borderBottomRightRadius: 30,
-    elevation: 4, zIndex: 100, marginBottom: 10
+  // HEADER
+  headerContainer: { 
+    paddingHorizontal: 20, paddingTop: 60, paddingBottom: 25, 
+    backgroundColor: '#2e7d32', // YEŞİL
+    borderBottomLeftRadius: 30, borderBottomRightRadius: 30, 
+    elevation: 4, zIndex: 100, marginBottom: 10 
   },
   headerContent: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#1b5e20' },
-  headerSubtitle: { fontSize: 14, color: '#666', marginTop: 5 },
+  headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
+  headerSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginTop: 5 },
   
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginTop: 20, marginBottom: 10 },
-  sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#333', marginLeft: 20 },
-  seeAll: { color: '#2e7d32', fontWeight: '600', marginRight: 20 },
+  container: { flex: 1 },
+  
+  // SECTION HEADERS
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginTop: 25, marginBottom: 10 },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#333', marginLeft: 20 },
+  seeAll: { color: '#2e7d32', fontWeight: '600', marginRight: 20, fontSize: 12 },
 
-  featuredCard: { marginHorizontal: 20, borderRadius: 16, elevation: 5, backgroundColor: '#fff', marginTop: 10 },
-  featuredImage: { height: 180, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  featuredContent: { padding: 15 },
-  featuredTag: { color: '#1565c0', fontWeight: 'bold', fontSize: 12, marginBottom: 5 },
-  featuredTitle: { fontSize: 22, fontWeight: 'bold', marginBottom: 5 },
-  featuredDesc: { color: '#666', lineHeight: 20 },
+  // HAFTANIN ÖNERİSİ KARTI
+  featuredCard: { marginHorizontal: 20, borderRadius: 20, elevation: 4, backgroundColor: '#fff', marginTop: 10, height: 200, overflow: 'hidden' },
+  featuredImage: { width: '100%', height: '100%' },
+  featuredOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 15, backgroundColor: 'rgba(0,0,0,0.6)' },
+  featuredBadge: { backgroundColor: '#e65100', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start', marginBottom: 5 },
+  featuredTitle: { fontSize: 20, fontWeight: 'bold', color: '#fff' },
+  featuredDesc: { color: 'rgba(255,255,255,0.9)', fontSize: 12, marginTop: 2 },
 
-  // Ortak Kart Stili (Kitap ve Öykü)
-  horizontalCard: { width: 130, height: 200, marginRight: 15, borderRadius: 12, overflow: 'hidden', backgroundColor: '#eee' },
+  // YATAY KARTLAR
+  horizontalCard: { width: 140, height: 220, marginRight: 15, borderRadius: 16, overflow: 'hidden', backgroundColor: '#eee', elevation: 2 },
   cardImage: { width: '100%', height: '100%' },
-  cardOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(0,0,0,0.6)', padding: 10 },
-  cardTitle: { color: '#fff', fontWeight: 'bold', marginTop: 5, fontSize: 13, lineHeight: 18 },
-  
-  // YENİ EKLENEN STİLLER (categoryChip yerine bunları kullanıyoruz)
-  categoryBadge: { 
-    backgroundColor: '#2e7d32', 
-    paddingHorizontal: 8, 
-    paddingVertical: 2, 
-    borderRadius: 4, 
-    alignSelf: 'flex-start',
-    marginBottom: 4
-  },
-  categoryText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: 'bold'
-  },
-  categoryChip: { backgroundColor: '#2e7d32', height: 18, alignSelf: 'flex-start' },
+  cardOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(0,0,0,0.7)', padding: 10 },
+  categoryBadge: { backgroundColor: '#2e7d32', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start', marginBottom: 4 },
+  categoryText: { color: '#fff', fontSize: 10, fontWeight: 'bold' },
+  cardTitle: { color: '#fff', fontWeight: 'bold', fontSize: 13, lineHeight: 18 },
 
+  // FİLM LİSTESİ
   movieList: { paddingHorizontal: 20 },
-  movieCard: { flexDirection: 'row', borderRadius: 12, overflow: 'hidden', backgroundColor: '#fff', elevation: 3 },
-  movieImage: { width: 100, height: 120 },
-  movieInfo: { flex: 1, padding: 10, justifyContent: 'center' },
+  movieCard: { flexDirection: 'row', borderRadius: 16, overflow: 'hidden', backgroundColor: '#fff', elevation: 2 },
+  movieImage: { width: 100, height: 130 },
+  movieInfo: { flex: 1, padding: 12, justifyContent: 'center' },
   movieTitle: { fontSize: 16, fontWeight: 'bold', color: '#333' },
 
-  // Modal
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { height: height * 0.85, backgroundColor: '#fff', borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 20 },
-  closeButton: { position: 'absolute', top: 15, right: 15, zIndex: 10, backgroundColor: '#f5f5f5', padding: 5, borderRadius: 20 },
-  modalImage: { width: '100%', height: 200, borderRadius: 15, marginBottom: 15 },
-  modalTitle: { fontSize: 22, fontWeight: 'bold', color: '#333', marginBottom: 10 },
+  // MODAL
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  modalContent: { height: height * 0.85, backgroundColor: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 25 },
+  closeButton: { position: 'absolute', top: 20, right: 20, zIndex: 10, backgroundColor: '#f5f5f5', padding: 8, borderRadius: 20 },
+  modalImage: { width: '100%', height: 220, borderRadius: 20, marginBottom: 20 },
+  modalTitle: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 10 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 5 },
   detailRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   detailText: { marginLeft: 10, fontSize: 14, color: '#444' },
-  sectionHeaderTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 5, color: '#333' },
-  descText: { fontSize: 14, lineHeight: 22, color: '#666' }
+  sectionHeaderTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 8, color: '#333' },
+  descText: { fontSize: 15, lineHeight: 24, color: '#555' }
 });
