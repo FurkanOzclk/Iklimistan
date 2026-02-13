@@ -7,9 +7,12 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 // Sayfaları içe aktar
 import HomeScreen from './src/screens/HomeScreen';
-import CalculationScreen from './src/screens/CalculationScreen';
+import ClimateAndUsScreen from './src/screens/ClimateAndUsScreen';
 import EducationScreen from './src/screens/EducationScreen';
 import GameScreen from './src/screens/GameScreen';
+import QuizScreen from './src/screens/QuizScreen';
+import LivingThingsScreen from './src/screens/LivingThingsScreen';
+
 
 const Tab = createBottomTabNavigator();
 
@@ -36,12 +39,12 @@ export default function App() {
             }}
           />
           <Tab.Screen 
-            name="Hesapla" 
-            component={CalculationScreen} 
+            name="İklim ve Biz" 
+            component={ClimateAndUsScreen} 
             options={{
-              tabBarLabel: 'Hesapla', 
+              tabBarLabel: 'İklim ve Biz', 
               tabBarIcon: ({ color }) => (
-                <MaterialCommunityIcons name="calculator" color={color} size={26} />
+                <MaterialCommunityIcons name="shoe-print" color={color} size={26} />
               ),
             }}
           />
@@ -64,6 +67,20 @@ export default function App() {
                 <MaterialCommunityIcons name="gamepad-variant" color={color} size={26} />
               ),
             }}
+          />
+          <Tab.Screen 
+            name="Quiz" 
+            component={QuizScreen} 
+            options={{ 
+              tabBarItemStyle: { display: 'none' } 
+            }} 
+          />
+          <Tab.Screen 
+            name="Canlılar" 
+            component={LivingThingsScreen} 
+            options={{ 
+              tabBarItemStyle: { display: 'none' } 
+            }} 
           />
         </Tab.Navigator>
       </NavigationContainer>

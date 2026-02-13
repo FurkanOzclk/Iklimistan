@@ -42,9 +42,9 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.grid}>
           <TouchableOpacity 
             style={[styles.gridItem, { backgroundColor: '#e8f5e9' }]}
-            onPress={() => navigation.navigate('Hesapla')}
+            onPress={() => navigation.navigate('İklim ve Biz')}
           >
-            <MaterialCommunityIcons name="calculator" size={32} color="#2e7d32" />
+            <MaterialCommunityIcons name="shoe-print" size={32} color="#2e7d32" />
             <Text style={styles.gridText}>Ayak İzi{"\n"}Hesapla</Text>
           </TouchableOpacity>
 

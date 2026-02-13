@@ -5,7 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 
-// SEÇENEK KARTI BİLEŞENİ
+// SEÇENEK KARTI BİLEŞENİ (Hesaplayıcılar için)
 const OptionCard = ({ title, icon, selected, onPress, color = '#4caf50' }) => (
   <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
     <Surface style={[styles.optionCard, selected && { backgroundColor: color, elevation: 6 }]}>
@@ -18,7 +18,8 @@ const OptionCard = ({ title, icon, selected, onPress, color = '#4caf50' }) => (
   </TouchableOpacity>
 );
 
-export default function CalculationScreen() {
+// DİKKAT: navigation prop'unu ekledik ki diğer sayfalara geçebilelim
+export default function ClimateAndUsScreen({ navigation }) {
   const [screenState, setScreenState] = useState('menu'); // menu, form, result
   const [selectedCategory, setSelectedCategory] = useState(null);
 
@@ -28,10 +29,10 @@ export default function CalculationScreen() {
   const [q3, setQ3] = useState(null);
   
   const [resultScore, setResultScore] = useState(0);
-  const [worldsNeeded, setWorldsNeeded] = useState(0); // META METRİĞİ
+  const [worldsNeeded, setWorldsNeeded] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  // KATEGORİLER
+  // HESAPLAYICI KATEGORİLERİ
   const CATEGORIES = [
     { id: 'carbon', title: 'Karbon Ayak İzi', icon: 'smog', color: '#2e7d32', desc: 'Enerji ve ulaşım tercihlerinin etkisi.' },
     { id: 'water', title: 'Su Ayak İzi', icon: 'water', color: '#0288d1', desc: 'Günlük su tüketim alışkanlıkların.' },
@@ -52,13 +53,9 @@ export default function CalculationScreen() {
     setLoading(true);
     setTimeout(() => {
       let score = 0;
-      // Basit Puanlama: Kötü=40, Orta=20, İyi=5
       const calc = (val) => val === 'bad' ? 40 : val === 'mid' ? 20 : 5;
       score = calc(q1) + calc(q2) + calc(q3);
-      
-      // META HESAPLAMA: Max 120 puan = 4 Dünya
       const worlds = (score / 30).toFixed(1);
-
       setResultScore(score);
       setWorldsNeeded(worlds);
       setScreenState('result');
@@ -78,22 +75,24 @@ export default function CalculationScreen() {
       <View style={styles.headerContainer}>
         <View style={styles.headerContent}>
           <View>
-            <Text style={styles.headerTitle}>Etki Hesaplayıcı</Text>
+            <Text style={styles.headerTitle}>İklim ve Biz</Text>
             <Text style={styles.headerSubtitle}>
-              {screenState === 'menu' ? 'Neyi hesaplamak istersin?' : 
+              {screenState === 'menu' ? 'Kendini ve doğayı keşfet.' : 
                screenState === 'result' ? 'Analiz Sonucu' : 
                CATEGORIES.find(c => c.id === selectedCategory)?.title}
             </Text>
           </View>
-          <Avatar.Icon size={48} icon="calculator-variant" style={{ backgroundColor: '#e8f5e9', elevation: 2 }} color="#2e7d32" />
+          <Avatar.Icon size={48} icon="shoe-print" style={{ backgroundColor: '#e8f5e9', elevation: 2 }} color="#2e7d32" />
         </View>
       </View>
 
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
 
-        {/* === 1. MENÜ EKRANI === */}
+        {/* === 1. MENÜ EKRANI (GÜNCELLENDİ) === */}
         {screenState === 'menu' && (
           <View style={{padding: 20}}>
+            
+            <Text style={styles.sectionHeader}>Ayak İzi Hesaplayıcılar</Text>
             {CATEGORIES.map((cat) => (
               <TouchableOpacity key={cat.id} onPress={() => handleCategorySelect(cat.id)} activeOpacity={0.9}>
                 <Surface style={styles.menuCard}>
@@ -108,13 +107,43 @@ export default function CalculationScreen() {
                 </Surface>
               </TouchableOpacity>
             ))}
+
+            <Text style={[styles.sectionHeader, {marginTop: 15}]}>Keşif ve Test</Text>
+            
+            {/* CANLILAR BUTONU */}
+            <TouchableOpacity onPress={() => navigation.navigate('Canlılar')} activeOpacity={0.9}>
+                <Surface style={styles.menuCard}>
+                  <View style={[styles.menuIconBox, { backgroundColor: '#c2185b' }]}>
+                    <MaterialCommunityIcons name="paw" size={32} color="#fff" />
+                  </View>
+                  <View style={{flex: 1}}>
+                    <Text style={styles.menuTitle}>İklim ve Canlılar</Text>
+                    <Text style={styles.menuDesc}>Tehlike altındaki türleri tanı.</Text>
+                  </View>
+                  <MaterialCommunityIcons name="chevron-right" size={24} color="#ccc" />
+                </Surface>
+            </TouchableOpacity>
+
+            {/* QUIZ BUTONU */}
+            <TouchableOpacity onPress={() => navigation.navigate('Quiz')} activeOpacity={0.9}>
+                <Surface style={styles.menuCard}>
+                  <View style={[styles.menuIconBox, { backgroundColor: '#afb42b' }]}>
+                    <MaterialCommunityIcons name="head-lightbulb" size={32} color="#fff" />
+                  </View>
+                  <View style={{flex: 1}}>
+                    <Text style={styles.menuTitle}>Bilgi Testi (Quiz)</Text>
+                    <Text style={styles.menuDesc}>İklim bilgini sına, XP kazan!</Text>
+                  </View>
+                  <MaterialCommunityIcons name="chevron-right" size={24} color="#ccc" />
+                </Surface>
+            </TouchableOpacity>
+
           </View>
         )}
 
         {/* === 2. FORM EKRANI === */}
         {screenState === 'form' && (
           <View style={{padding: 20}}>
-            
              {/* KARBON SORULARI */}
              {selectedCategory === 'carbon' && (
               <>
@@ -201,11 +230,9 @@ export default function CalculationScreen() {
           </View>
         )}
 
-        {/* === 3. SONUÇ EKRANI (DÜNYA METAFORLU) === */}
+        {/* === 3. SONUÇ EKRANI === */}
         {screenState === 'result' && (
           <View style={{padding: 20}}>
-             
-             {/* DÜNYA METAFOR KARTI */}
              <Surface style={[styles.resultHeroCard, { backgroundColor: worldsNeeded > 1.5 ? '#e53935' : '#43a047' }]}>
                 <MaterialCommunityIcons name="earth" size={80} color="rgba(255,255,255,0.9)" />
                 <Text style={styles.worldCountText}>{worldsNeeded} Dünya</Text>
@@ -214,7 +241,6 @@ export default function CalculationScreen() {
                 </Text>
              </Surface>
 
-             {/* DETAY KARTI */}
              <Card style={styles.card}>
                 <Card.Content>
                    <Text style={{fontSize: 16, fontWeight: 'bold', marginBottom: 10, color: '#333'}}>Durum Analizi:</Text>
@@ -223,7 +249,6 @@ export default function CalculationScreen() {
                       {selectedCategory === 'water' && "Su kaynaklarını olması gerekenden hızlı tüketiyorsun. Özellikle banyoda harcanan suyu azaltmalısın."}
                       {selectedCategory === 'plastic' && "Plastik atıkların doğada yüzyıllarca kalacak. Tek kullanımlık ürünleri hayatından çıkarmalısın."}
                    </Text>
-                   
                    <View style={{marginTop: 20}}>
                       <Text style={{marginBottom: 5}}>Senin Puanın: {resultScore}</Text>
                       <ProgressBar progress={resultScore/120} color={worldsNeeded > 1.5 ? "red" : "green"} style={{height: 10, borderRadius: 5}}/>
@@ -244,21 +269,20 @@ export default function CalculationScreen() {
 }
 
 const styles = StyleSheet.create({
-  // HEADER
   headerContainer: { paddingHorizontal: 20, paddingTop: 60, paddingBottom: 25, backgroundColor: '#fff', borderBottomLeftRadius: 30, borderBottomRightRadius: 30, elevation: 4, zIndex: 100 },
   headerContent: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#1b5e20' },
   headerSubtitle: { fontSize: 14, color: '#666', marginTop: 5 },
-  
   container: { flex: 1 },
 
-  // MENU
+  // YENİ EKLENEN BAŞLIK STİLİ
+  sectionHeader: { fontSize: 18, fontWeight: 'bold', color: '#333', marginBottom: 10, marginLeft: 5 },
+
   menuCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', padding: 15, marginBottom: 15, borderRadius: 12, elevation: 2 },
   menuIconBox: { width: 60, height: 60, borderRadius: 30, justifyContent: 'center', alignItems: 'center', marginRight: 15 },
   menuTitle: { fontSize: 18, fontWeight: 'bold', color: '#333' },
   menuDesc: { fontSize: 12, color: '#777', marginTop: 2 },
 
-  // FORM
   qTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginTop: 20, marginBottom: 15 },
   optionsRow: { flexDirection: 'row', justifyContent: 'space-between' },
   optionCard: { width: width * 0.28, height: 100, backgroundColor: '#fff', borderRadius: 12, justifyContent: 'center', alignItems: 'center', elevation: 2, padding: 5 },
@@ -266,7 +290,6 @@ const styles = StyleSheet.create({
   optionText: { fontSize: 11, fontWeight: '600', color: '#555', textAlign: 'center' },
   checkIcon: { position: 'absolute', top: 5, right: 5 },
 
-  // SONUÇ EKRANI STİLLERİ
   resultHeroCard: { padding: 30, borderRadius: 20, alignItems: 'center', elevation: 8, marginBottom: 20 },
   worldCountText: { fontSize: 32, fontWeight: 'bold', color: '#fff', marginTop: 10 },
   worldDescText: { color: '#fff', textAlign: 'center', marginTop: 5, fontSize: 14, opacity: 0.9 },
