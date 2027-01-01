@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import { Text, Card, ProgressBar, Avatar, Surface } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -32,24 +32,24 @@ export default function HomeScreen({ navigation }) {
     }
   };
 
-  // Minimal Menü Butonu
-  const MinimalButton = ({ title, icon, color, onPress }) => (
-    <TouchableOpacity style={[styles.miniBtn, { borderColor: color + '40' }]} onPress={onPress} activeOpacity={0.7}>
-      <View style={[styles.miniIcon, { backgroundColor: color + '15' }]}>
-         <MaterialCommunityIcons name={icon} size={22} color={color} />
+  // YENİ: Yatay Menü Butonu (Dikey Dizilim: İkon Üstte, Yazı Altta)
+  const HorizontalButton = ({ title, icon, color, onPress }) => (
+    <TouchableOpacity style={styles.hBtn} onPress={onPress} activeOpacity={0.8}>
+      <View style={[styles.hIconBox, { backgroundColor: color + '15' }]}>
+         <MaterialCommunityIcons name={icon} size={26} color={color} />
       </View>
-      <Text style={styles.miniText}>{title}</Text>
+      <Text style={styles.hBtnText}>{title}</Text>
     </TouchableOpacity>
   );
 
   return (
     <View style={{flex: 1, backgroundColor: '#fcfcfc'}}>
       
-      {/* 1. HEADER */}
+      {/* 1. HEADER (örnek veri) */}
       <View style={styles.headerContainer}>
         <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.welcomeText}>Merhaba, Furkan</Text>
+          <View style={{marginTop: 10}}>
+            <Text style={styles.welcomeText}>Merhaba, Doğa Dostu</Text>
             <View style={styles.locationRow}>
                <MaterialCommunityIcons name="map-marker" size={12} color="#fff" />
                <Text style={styles.locationText}>Konya • AQI: 42 (İyi)</Text>
@@ -82,17 +82,24 @@ export default function HomeScreen({ navigation }) {
            </View>
         </Surface>
 
-        {/* 3. MİNİMAL MENÜ (GRID) */}
+        {/* 3. HIZLI ERİŞİM (YATAY SCROLL) */}
         <Text style={styles.sectionTitle}>Hızlı Erişim</Text>
-        <View style={styles.gridContainer}>
-           <MinimalButton title="Analiz Et" icon="shoe-print" color="#2e7d32" onPress={() => navigation.navigate('İklim ve Biz')} />
-           <MinimalButton title="Kütüphane" icon="book-open-page-variant" color="#e65100" onPress={() => navigation.navigate('Keşfet')} />
-           <MinimalButton title="Oyunlar" icon="gamepad-variant" color="#1565c0" onPress={() => navigation.navigate('Oyunlar')} />
-           <MinimalButton title="Quiz" icon="head-lightbulb" color="#c2185b" onPress={() => navigation.navigate('Quiz')} />
-        </View>
+        
+        {/* ScrollView ile sarmaladık ve horizontal özelliği verdik */}
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          style={styles.horizontalMenuContainer}
+          contentContainerStyle={{ paddingRight: 20 }} // Sondaki boşluk için
+        >
+           <HorizontalButton title="Analiz Et" icon="shoe-print" color="#2e7d32" onPress={() => navigation.navigate('İklim ve Biz')} />
+           <HorizontalButton title="Kütüphane" icon="book-open-page-variant" color="#e65100" onPress={() => navigation.navigate('Keşfet')} />
+           <HorizontalButton title="Oyunlar" icon="gamepad-variant" color="#1565c0" onPress={() => navigation.navigate('Oyunlar')} />
+           <HorizontalButton title="Quiz" icon="head-lightbulb" color="#c2185b" onPress={() => navigation.navigate('Quiz')} />
+        </ScrollView>
 
         {/* 4. GÜNLÜK GÖREVLER */}
-        <View style={{flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginTop: 5, marginBottom: 10}}>
+        <View style={{flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginTop: 15, marginBottom: 10}}>
            <Text style={styles.sectionTitle}>Günün Görevleri</Text>
            <Text style={{fontSize:11, color:'#888'}}>{completedMissions.length}/3 Tamamlandı</Text>
         </View>
@@ -119,7 +126,7 @@ export default function HomeScreen({ navigation }) {
           );
         })}
 
-        {/* 5. GÜNÜN BİLGİSİ (GERİ GELDİ) */}
+        {/* 5. GÜNÜN BİLGİSİ */}
         <Text style={styles.sectionTitle}>Biliyor muydun?</Text>
         <Card style={styles.infoCard}>
           <Card.Cover source={{ uri: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' }} style={{height: 140}} />
@@ -141,9 +148,9 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  // HEADER (Sade & Modern)
+  // HEADER
   headerContainer: {
-    paddingTop: 50, paddingBottom: 60, // Alt kısım boşluğunu artırdık ki Kart üstüne binsin
+    paddingTop: 50, paddingBottom: 60,
     backgroundColor: '#2e7d32', borderBottomLeftRadius: 30, borderBottomRightRadius: 30,
     paddingHorizontal: 25, zIndex: 0
   },
@@ -152,9 +159,9 @@ const styles = StyleSheet.create({
   locationRow: { flexDirection: 'row', alignItems: 'center', marginTop: 5, opacity: 0.9 },
   locationText: { color: '#fff', fontSize: 12, marginLeft: 4 },
 
-  scrollContainer: { flex: 1, marginTop: -40, paddingHorizontal: 20 }, // Negatif margin ile yukarı taşıdık
+  scrollContainer: { flex: 1, marginTop: -40, paddingHorizontal: 20 },
 
-  // STATS CARD (Overlay Effect)
+  // STATS CARD
   statsCard: {
     backgroundColor: '#fff', borderRadius: 20, padding: 20, elevation: 5, marginBottom: 25,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4
@@ -164,17 +171,24 @@ const styles = StyleSheet.create({
   pointsBadge: { backgroundColor: '#e8f5e9', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   progressBar: { height: 8, borderRadius: 4, backgroundColor: '#f1f8e9' },
 
-  // SECTION
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 10, marginLeft: 2 },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 10, marginLeft: 2, marginTop: 5 },
 
-  // MINIMAL GRID MENU
-  gridContainer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 15 },
-  miniBtn: { 
-    width: '48%', backgroundColor: '#fff', borderRadius: 12, padding: 12, marginBottom: 10,
-    flexDirection: 'row', alignItems: 'center', elevation: 1, borderWidth: 1, borderColor: '#eee'
+  // YATAY MENÜ STİLLERİ (YENİ)
+  horizontalMenuContainer: { flexDirection: 'row', marginBottom: 5, marginLeft: -5 }, // Sol padding'i dengelemek için margin
+  hBtn: { 
+    width: 100, // Sabit genişlik
+    height: 100, // Kare form
+    backgroundColor: '#fff', 
+    borderRadius: 16, 
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    elevation: 2, 
+    marginBottom: 5 // Gölgenin kesilmemesi için
   },
-  miniIcon: { width: 36, height: 36, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginRight: 10 },
-  miniText: { fontSize: 13, fontWeight: '600', color: '#444' },
+  hIconBox: { 
+    width: 45, height: 45, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginBottom: 8 
+  },
+  hBtnText: { fontSize: 12, fontWeight: 'bold', color: '#444' },
 
   // MISSION CARD
   missionCard: {

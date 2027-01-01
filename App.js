@@ -2,7 +2,7 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Provider as PaperProvider } from 'react-native-paper';
-// DÜZELTME BURADA: Expo'nun kendi ikon paketini kullanıyoruz
+// Expo'nun kendi ikon paketini kullanıyoruz
 import { MaterialCommunityIcons } from '@expo/vector-icons'; 
 
 // Sayfaları içe aktar
@@ -52,7 +52,7 @@ export default function App() {
             name="Keşfet" 
             component={EducationScreen} 
             options={{
-              tabBarLabel: 'Keşfet',
+              tabBarLabel: 'Kütüphane',
               tabBarIcon: ({ color }) => (
                 <MaterialCommunityIcons name="book-open-page-variant" color={color} size={26} />
               ),

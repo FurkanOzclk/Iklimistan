@@ -180,7 +180,7 @@ export default function GameScreen() {
                     style={{backgroundColor: selectedGame.color, marginTop: 25, width:'100%', borderRadius:12}}
                     contentStyle={{height: 50}}
                  >
-                    OYUNA BAŞLA
+                    YAKINDA
                  </Button>
                </>
              )}
